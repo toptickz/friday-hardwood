@@ -1,0 +1,13 @@
+const universeConfig=(()=>{try{return JSON.parse(localStorage.getItem("fh-universe")||"{}")}catch(e){return {}}})();
+function expandUniverse(list,states,towns,masc){
+let total=Math.max(2000,Math.min(10000,Number(universeConfig.count)||3000)),weights={TX:9,CA:10,FL:7,NY:7,IL:5,OH:5,PA:5,GA:5,NC:5,MI:4,NJ:4,AK:.3,WY:.3,VT:.3,ND:.5,SD:.6,MT:.6,HI:.6,RI:.6,DE:.6},bag=[];
+for(let s of states)for(let j=0;j<Math.round((weights[s]||2)*10);j++)bag.push(s);
+for(let i=list.length;i<total;i++){let r=rng(i*819+19),state=pick(bag,r),size=Math.round(350+r()*2300);list.push({id:i,name:towns[Math.floor(r()*towns.length)]+" "+["North","South","Christian","City","Valley","Academy"][Math.floor(r()*6)],state,mascot:pick(masc,r),size,strength:50+Math.floor(r()*37),fresh:size>=1500,coach:{name:"Coach "+pick(last,r),offense:55+Math.floor(r()*35),defense:55+Math.floor(r()*35),development:55+Math.floor(r()*35)}})}
+for(let s of list){let r=rng(s.id*317+72),v=r();s.type=v<.76?"Public":v<.91?"Private":v<.96?"Prep":v<.985?"Academy":"Independent";s.minGpa=s.type==="Public"?2:3;s.facilities=55+Math.floor(r()*44);s.recruiting=50+Math.floor(r()*49);s.region=["Northeast","Midwest","South","West"][states.indexOf(s.state)%4];if(["CA","OR","WA","NV","AZ","AK","HI","UT","CO","ID","MT","WY","NM"].includes(s.state))s.region="West";else if(["TX","FL","GA","NC","SC","AL","MS","LA","AR","TN","KY","VA","WV","OK"].includes(s.state))s.region="South";else if(["NY","NJ","PA","MA","CT","ME","NH","VT","RI","DE","MD"].includes(s.state))s.region="Northeast";else s.region="Midwest"}
+for(let st of states){let group=list.filter(s=>s.state===st).sort((a,b)=>b.size-a.size||a.id-b.id),per=["TX","CA","FL","NY","IL","PA","OH","GA"].includes(st)?16:8,n=Math.max(1,Math.ceil(group.length/per));group.forEach((s,i)=>{s.conf=st+" Conference "+(Math.floor(i/per)+1);s.division=s.size>=1900?"6A":s.size>=1450?"5A":s.size>=1000?"4A":s.size>=700?"3A":"2A";s.tier=Math.floor(i/per)<Math.max(1,Math.floor(n*.18))?"State":"Regional";if(s.type==="Academy"&&s.strength>=78)s.tier="International"})}
+let intl=["Canada","Australia","Spain","France","Serbia","Lithuania"];for(let s of list.slice(-Math.min(30,list.length-2000))){if(s.id<2000)continue;s.state=intl[s.id%intl.length];s.type="Academy";s.tier="International";s.region="International";s.conf="International "+s.state;s.minGpa=3;}
+}
+function requiredGpa(id){return schools[id]?.minGpa??2}
+function assignClassifications(list,states){
+for(let st of states){let group=list.filter(s=>s.state===st).sort((a,b)=>a.size-b.size||a.id-b.id),max=group.length>=75?6:4;group.forEach((s,i)=>{s.division=(1+Math.min(max-1,Math.floor(i*max/group.length)))+"A";s.maxStateClass=max})}
+}
