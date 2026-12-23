@@ -26,8 +26,9 @@ for(let n=1;n<=5;n++){
     go("Championship brackets");
     const bracketHtml=document.getElementById("app")?.innerHTML||"";
     if(!bracketHtml.includes("legacy-regions")||!bracketHtml.includes("Conference tournaments")||
-       !bracketHtml.includes("Regional tournaments")||!bracketHtml.includes("state championship"))
-      throw Error("Archived conference, regional, or state bracket did not render");
+       !bracketHtml.includes("Regional tournaments")||!bracketHtml.includes("state championship")||
+       !bracketHtml.includes("--entry-color:"))
+      throw Error("Archived conference, regional, state, or school-colored bracket did not render");
     for(let p of ["All-Star Weekend","Championship brackets","Tournament archives","School trophy room","Team polls","News","Training","Facilities","Coach actions","Schedule","Honors"])go(p);
     hubOpen(S.school,"History");hubOpen(S.school,"Trophies");
     let result={season:seasonYear(),national:field("national"),world:field("world"),stateGames:Object.keys(S.stateAllStars[S.season]).length,states:Object.keys(S.leaguePostseason[S.season].states).length,trophies:S.trophies.length};

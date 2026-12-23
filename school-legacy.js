@@ -61,7 +61,7 @@ function legacyBracket(rounds,title){
         lines+='<path d="M'+(x+168)+' '+y+' H'+(x+178)+' V'+next+' H'+(x+190)+'"/>';
       }
       let team=(id,score,seed)=>id==null?'<div class="legacy-team legacy-bye">Bye / TBD</div>':
-        '<div class="legacy-team"><button onclick="teamDetail('+id+')">'+(seed?'#'+seed+' ':'')+esc(schools[id]?.name||"Team")+'</button><b>'+(score??"")+'</b></div>';
+        '<div class="legacy-team" style="--entry-color:'+esc(schools[id]?.colors?.[0]||"#000000")+'"><button onclick="teamDetail('+id+')">'+(seed?'#'+seed+' ':'')+esc(schools[id]?.name||"Team")+'</button><b>'+(score??"")+'</b></div>';
       boxes+='<div class="legacy-match" style="left:'+x+'px;top:'+(y-31)+'px">'+team(g.a,g.x,g.seedA||(!r?i*2+1:null))+team(g.b,g.y,g.seedB||(!r?i*2+2:null))+'</div>';
     });
   });
@@ -251,4 +251,16 @@ body=function(){
 };
 pages.push("Regional and state brackets");
 pages.push("Basketball universe");
+function toggleColorMode(){
+  S.uiTheme=(S.uiTheme||"dark")==="dark"?"light":"dark";
+  save();render();
+}
+const themeRender=render;
+render=function(){
+  themeRender();
+  if(document.body?.classList)document.body.classList.toggle("light-mode",S.uiTheme==="light");
+  let header=document.querySelector("header");
+  if(header&&!document.getElementById("themeToggle"))
+    header.insertAdjacentHTML("beforeend",'<button id="themeToggle" class="theme-toggle" onclick="toggleColorMode()">'+(S.uiTheme==="light"?"Dark mode":"Light mode")+'</button>');
+};
 render();
