@@ -31,6 +31,8 @@ public class FridayHardwoodCourt : MonoBehaviour {
     private float clock;
     private string connection = "Demo court";
     private string lineupKey;
+    private Shader courtShader;
+    private readonly Dictionary<Color, Material> courtMaterials = new Dictionary<Color, Material>();
     private readonly string[] offenses = {"5-out", "4-out 1-in", "3-out 2-in"};
     private readonly string[] defenses = {"Man", "2-3 zone", "3-2 zone", "1-3-1 zone"};
 
@@ -41,6 +43,8 @@ public class FridayHardwoodCourt : MonoBehaviour {
     }
     private void Start() {
         Application.targetFrameRate = 60;
+        courtShader = Resources.Load<Shader>("FHCourtUnlit");
+        if (!courtShader) courtShader = Shader.Find("Unlit/Color");
         view = Camera.main;
         if (!view) view = new GameObject("Court camera").AddComponent<Camera>();
         view.transform.position = new Vector3(0, 24, -21);
@@ -104,7 +108,13 @@ public class FridayHardwoodCourt : MonoBehaviour {
         var go=GameObject.CreatePrimitive(type);
         go.name=label; go.transform.SetParent(parent, false);
         go.transform.localPosition=pos; go.transform.localScale=scale;
-        go.GetComponent<Renderer>().material.color=color;
+        Material mat;
+        if (!courtMaterials.TryGetValue(color, out mat)) {
+            mat = new Material(courtShader);
+            mat.color = color;
+            courtMaterials[color] = mat;
+        }
+        go.GetComponent<Renderer>().sharedMaterial=mat;
         var collider=go.GetComponent<Collider>(); if (collider) Destroy(collider);
         return go;
     }

@@ -4,9 +4,6 @@ window.FH_SendSnapshot=function(){
     const api=window.parent.FridayHardwoodUnity;
     if(!api||!window.FH_UnityInstance)return;
     const json=JSON.stringify(api.getSnapshot());
-    if(json!==window.FH_LastSnapshot){
-      window.FH_UnityInstance.SendMessage("FridayHardwoodCourt","ReceiveSnapshot",json);
-      window.FH_LastSnapshot=json;
-    }
+    window.FH_UnityInstance.SendMessage("FridayHardwoodCourt","ReceiveSnapshot",json);
   }catch(e){console.warn("Friday Hardwood court connection unavailable",e)}
 };
