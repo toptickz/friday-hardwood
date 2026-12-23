@@ -8,7 +8,7 @@ const ctx={
 ctx.window=ctx;ctx.addEventListener=()=>{};
 vm.createContext(ctx);
 for(const [,file] of fs.readFileSync("index.html","utf8").matchAll(/<script src="([^"]+)"/g))
-  vm.runInContext(fs.readFileSync(file,"utf8"),ctx,{filename:file});
+  vm.runInContext(fs.readFileSync(file.split("?")[0],"utf8"),ctx,{filename:file});
 vm.runInContext("save=function(){};",ctx);
 function run(s){return vm.runInContext(s,ctx)}
 for(const p of run("pages.slice()")){
@@ -23,6 +23,11 @@ for(let n=1;n<=5;n++){
     const field=k=>S[k].rounds[0].reduce((a,g)=>a+(g.b===null?1:2),0);
     if(field("national")!==50||field("world")!==10)throw Error("Invalid invitational field");
     if(!S.leaguePostseason[S.season]||!S.stateAllStars[S.season])throw Error("Missing archives");
+    go("Championship brackets");
+    const bracketHtml=document.getElementById("app")?.innerHTML||"";
+    if(!bracketHtml.includes("legacy-regions")||!bracketHtml.includes("Conference tournaments")||
+       !bracketHtml.includes("Regional tournaments")||!bracketHtml.includes("state championship"))
+      throw Error("Archived conference, regional, or state bracket did not render");
     for(let p of ["All-Star Weekend","Championship brackets","Tournament archives","School trophy room","Team polls","News","Training","Facilities","Coach actions","Schedule","Honors"])go(p);
     hubOpen(S.school,"History");hubOpen(S.school,"Trophies");
     let result={season:seasonYear(),national:field("national"),world:field("world"),stateGames:Object.keys(S.stateAllStars[S.season]).length,states:Object.keys(S.leaguePostseason[S.season].states).length,trophies:S.trophies.length};
