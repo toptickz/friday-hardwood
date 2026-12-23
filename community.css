@@ -1,0 +1,62 @@
+:root{color-scheme:light;--ink:#182534;--muted:#647487;--line:#dce3eb;--blue:#147cda;--deep:#0754a5;--surface:#fff;--bg:#f1f4f8;--shadow:0 2px 8px #1d355311}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header,aside{background:#fff;border-color:var(--line)}
+header{box-shadow:0 1px 5px #1834520d}
+.brand{color:var(--ink);letter-spacing:-.6px}.brand b,.seasonlabel,.eyebrow,a{color:var(--deep)}
+.sidebrand{color:var(--muted)}nav button{color:#47586b;border-radius:9px}
+nav button.active{color:var(--deep);background:#e5f1ff;border-left:3px solid var(--blue)}
+main{max-width:1440px}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px}h2{font-size:19px;letter-spacing:-.4px}h3{letter-spacing:-.25px}
+button{background:#f6f8fb;border-color:var(--line);color:var(--ink);border-radius:9px;font-weight:600}
+button:hover,.namebutton:hover{background:#e8f1fb}button.primary{background:var(--blue);color:white;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #63aff4;outline-offset:2px}
+.card,dialog{background:var(--surface);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow);border-radius:14px}
+.hero{background:linear-gradient(125deg,#063e80,#0879d3 65%,#48a6eb);color:#fff;border:0;position:relative;overflow:hidden}
+.hero .muted,.hero small,.hero .eyebrow{color:#e4f2ff}.hero button.primary{background:#fff;color:var(--deep)}
+.muted,small,th,label{color:var(--muted)}.eyebrow{letter-spacing:1.1px}
+.tag{background:#e4effd;color:#18528e}.good,.match button.winner{color:#08764e}.bad{color:#b92c39}
+input,select{background:#fff;color:var(--ink);border-color:#cbd5e1}th,td,.log,.selectrow{border-color:var(--line)}
+.selectrow{color:var(--ink)}.namebutton{color:var(--deep);background:transparent}
+.match{border-color:var(--line)}.match button{background:#f4f7fb}.match button.winner{background:#e1f5ea}
+.meter{background:#dce5ef}.meter i,.court{background:var(--blue)}.notice{color:#84520c}
+.hub-banner{display:flex;align-items:center;gap:14px;padding:20px;border-radius:14px;background:linear-gradient(115deg,var(--school-color,#1769b4),#183a60);color:white;margin-bottom:12px;overflow:hidden}
+.hub-banner h2{font-size:clamp(20px,4vw,29px);margin:2px 0}.hub-banner small,.hub-banner span{color:#e7f3ff}
+.hub-tabs{display:flex;gap:6px;overflow-x:auto;padding:5px 0 12px;scrollbar-width:thin}
+.hub-tabs button{white-space:nowrap;flex-shrink:0}
+.hub-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:7px;margin:12px 0}
+.hub-metrics>div{background:#f0f5fb;border:1px solid #e0e8f2;padding:10px;border-radius:10px;display:grid;gap:3px}
+.hub-metrics strong{font-size:20px;color:var(--deep)}
+.hub-person,.hub-rank,.hub-award{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.hub-person> :first-child{margin-right:auto}.hub-person small,.hub-rank small,.hub-award small,.hub-jersey small{display:block}
+.hub-award>div{flex:1}.hub-rank .namebutton{flex:1}.rank-badge{display:grid;place-items:center;min-width:32px;height:32px;background:#e4effd;color:var(--deep);border-radius:50%}
+.rank-first .rank-badge{background:#ffad38;color:#482600}.rank-meta{text-align:right}
+.hub-jersey{display:inline-flex;align-items:center;gap:10px;margin:4px}.hub-jersey b{font-size:19px;color:var(--deep)}
+.hub-year{padding:12px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;color:var(--deep)}
+.offer-card{background:#f8faff;border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:12px}
+.bracket{padding:8px 0;overscroll-behavior-x:contain}.round{min-width:195px}
+.arena{border-color:var(--line)}dialog::backdrop{background:#10233d88}
+.mobile-nav,.drawerShade,.nav-search,.welcome-screen{display:none}
+.welcome-screen.open{display:flex;position:fixed;inset:0;z-index:30;align-items:center;justify-content:center;background:#0a2548d9;padding:16px}
+.welcome-panel{width:min(430px,100%);background:white;border-radius:22px;overflow:hidden;box-shadow:0 16px 50px #00132d55}
+.welcome-art{background:linear-gradient(140deg,#073b80,#198ee2);color:white;text-align:center;padding:24px 16px 20px}
+.welcome-art svg{width:min(230px,80%);height:auto}.welcome-art h1{margin:8px 0;color:white}.welcome-art p{margin:4px;color:#dbeeff}
+.welcome-actions{display:grid;gap:9px;padding:20px}.welcome-actions button{min-height:46px}
+.nav-search{width:100%;margin-bottom:10px}
+@media(max-width:760px){
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom));font-size:15px}
+ header{background:#fff;height:58px;gap:8px;padding-inline:12px}
+ .brand{font-size:18px;white-space:nowrap}.seasonlabel{background:#e8f2ff;border-radius:20px;padding:5px 8px;letter-spacing:0}
+ .menuToggle{border:0;background:#edf4fb;color:var(--deep);min-height:38px;padding:5px 10px}
+ main{padding:16px 12px 24px}.card{padding:14px;margin-bottom:12px}.hero{border-radius:16px;padding:18px}
+ .grid{gap:9px}.split{gap:10px}
+ aside{top:58px;background:#fff;bottom:calc(62px + env(safe-area-inset-bottom));border-right:1px solid var(--line);box-shadow:5px 0 22px #17314d28}
+ .phoneMenu .drawerShade{display:block;position:fixed;inset:58px 0 0;background:#10233d55;z-index:9;border:0;border-radius:0}
+ .nav-search{display:block}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:11;padding:5px 4px calc(5px + env(safe-area-inset-bottom));height:calc(62px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px #2039580b;justify-content:space-around}
+ .mobile-nav button{display:grid;justify-items:center;align-content:center;gap:2px;border:0;background:transparent;color:var(--muted);font-size:10px;padding:3px;min-width:0;flex:1}
+ .mobile-nav button svg{width:21px;height:21px}.mobile-nav button.active{color:var(--deep);background:#e8f2ff}
+ .hub-person{gap:6px;font-size:13px}.hub-person .namebutton{max-width:65%}.hub-person .avatar{width:34px;height:34px}
+ .hub-banner{padding:14px;gap:10px}.hub-banner .schoolLogo{width:48px;height:48px}
+ dialog{width:calc(100vw - 12px);max-height:calc(100dvh - 24px);padding:13px}
+ .tablewrap{overflow-x:auto}.hub-rank{gap:6px}.rank-meta{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important}}

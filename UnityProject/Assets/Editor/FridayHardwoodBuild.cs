@@ -51,4 +51,16 @@ public static class FridayHardwoodBuild {
             EditorUtility.DisplayDialog("Build complete", "The court is in " + output, "OK");
         else EditorUtility.DisplayDialog("Build failed", "See the Unity Console for details.", "OK");
     }
+
+    public static void BuildWebBatch() {
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+            throw new System.Exception("Web Build Support is not installed for this Editor.");
+        EnsureScene();
+        string output = Path.GetFullPath(Path.Combine(Application.dataPath, "../../UnityWebGL"));
+        PlayerSettings.WebGL.decompressionFallback = true;
+        var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, output, BuildTarget.WebGL, BuildOptions.None);
+        if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            throw new System.Exception("WebGL build failed: " + report.summary.result);
+        Debug.Log("Friday Hardwood WebGL court built at " + output);
+    }
 }
