@@ -3,6 +3,7 @@ const root=__dirname,html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const allowed=new Set(["index.html","style.css","community.css","manifest.webmanifest","sw.js","LUCIDE-LICENSE.txt","icons/icon-192.png","icons/icon-512.png","icons/icon-180.png",...Array.from(html.matchAll(/<script src="([^"]+)"/g),m=>m[1])]);
 const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".webmanifest":"application/manifest+json",".txt":"text/plain; charset=utf-8",".wasm":"application/wasm",".data":"application/octet-stream",".unityweb":"application/octet-stream",".json":"application/json"};
 allowed.add("UnityWebGL/index.html");
+allowed.add("unity-web-bridge.js");
 function isCourtBuild(file) {
   if (!file.startsWith("UnityWebGL/")) return false;
   const relative=path.relative(path.join(root,"UnityWebGL"),path.resolve(root,file));

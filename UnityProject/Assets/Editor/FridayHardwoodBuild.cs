@@ -61,6 +61,12 @@ public static class FridayHardwoodBuild {
         var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, output, BuildTarget.WebGL, BuildOptions.None);
         if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
             throw new System.Exception("WebGL build failed: " + report.summary.result);
+        string index = Path.Combine(output, "index.html");
+        string html = File.ReadAllText(index);
+        html = html.Replace("<head>", "<head><script src=\"../unity-web-bridge.js\"></script>" +
+            "<style>html,body{width:100%;height:100%;overflow:hidden}#unity-container.unity-desktop{left:0;top:0;transform:none;width:100%;height:100%}#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none}</style>");
+        html = html.Replace(".then((unityInstance) => {", ".then((unityInstance) => { window.FH_UnityInstance=unityInstance; window.FH_SendSnapshot(); setInterval(window.FH_SendSnapshot,1000);");
+        File.WriteAllText(index, html);
         Debug.Log("Friday Hardwood WebGL court built at " + output);
     }
 }

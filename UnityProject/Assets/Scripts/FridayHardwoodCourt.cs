@@ -12,8 +12,8 @@ using UnityEngine;
     public FHCourtPlayer[] players;
 }
 [Serializable] public class FHCourtSnapshot {
-    public int version, week, homeScore, awayScore;
-    public string season, level;
+    public int version, week, homeScore, awayScore, poss, quarter;
+    public string season, level, offense, defense;
     public FHCourtTeam home, away;
 }
 
@@ -30,8 +30,9 @@ public class FridayHardwoodCourt : MonoBehaviour {
     private int formation, defense;
     private float clock;
     private string connection = "Demo court";
+    private string lineupKey;
     private readonly string[] offenses = {"5-out", "4-out 1-in", "3-out 2-in"};
-    private readonly string[] defenses = {"Man", "2-3 zone", "3-2 zone", "1-3-1"};
+    private readonly string[] defenses = {"Man", "2-3 zone", "3-2 zone", "1-3-1 zone"};
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot() {
@@ -75,8 +76,17 @@ public class FridayHardwoodCourt : MonoBehaviour {
         try {
             var incoming = JsonUtility.FromJson<FHCourtSnapshot>(json);
             if (incoming == null || incoming.version != 1 || incoming.home == null || incoming.away == null) return;
+            string key = incoming.home.name + incoming.home.primary + incoming.away.name + incoming.away.primary;
+            foreach (var p in incoming.home.players ?? new FHCourtPlayer[0]) key += p.name + p.number;
+            foreach (var p in incoming.away.players ?? new FHCourtPlayer[0]) key += p.name + p.number;
             data = incoming;
             connection = "Career data connected";
+            int nextFormation = System.Array.IndexOf(offenses, incoming.offense);
+            int nextDefense = System.Array.IndexOf(defenses, incoming.defense);
+            if (nextFormation >= 0) formation = nextFormation;
+            if (nextDefense >= 0) defense = nextDefense;
+            if (key == lineupKey) { UpdateTargets(); return; }
+            lineupKey = key;
             if (actors) Destroy(actors);
             actors = new GameObject("Players");
             athletes.Clear(); targets.Clear();
@@ -125,7 +135,7 @@ public class FridayHardwoodCourt : MonoBehaviour {
         }
     }
     private void BuildCourt() {
-        var wood=new Color(.72f,.45f,.23f), line=new Color(.96f,.88f,.70f);
+        Color wood=new Color(.72f,.45f,.23f), line=new Color(.96f,.88f,.70f);
         Shape(PrimitiveType.Cube,"Hardwood",new Vector3(0,-.12f,0),new Vector3(28,.2f,15),wood);
         void Stripe(float x,float z,float w,float d) {
             Shape(PrimitiveType.Cube,"Court line",new Vector3(x,.005f,z),new Vector3(w,.012f,d),line);
@@ -153,18 +163,21 @@ public class FridayHardwoodCourt : MonoBehaviour {
         Vector3[] attack={new Vector3(-5,0,0),new Vector3(-8,0,5),new Vector3(-8,0,-5),new Vector3(-11,0,4),new Vector3(-11,0,-4)};
         if (formation==1) attack[4]=new Vector3(-10,0,0);
         if (formation==2) { attack[3]=new Vector3(-10,0,1.8f); attack[4]=new Vector3(-10,0,-1.8f); }
+        bool homeAttacks = data.poss % 2 == 0;
         for (int i=0;i<athletes.Count;i++) {
             bool away=i>=Mathf.Min(5,data.home.players==null?0:data.home.players.Length);
             int j=away?i-Mathf.Min(5,data.home.players==null?0:data.home.players.Length):i;
             j=Mathf.Clamp(j,0,4);
             Vector3 p=attack[j];
-            if (away) {
+            bool defending = away == homeAttacks;
+            if (defending) {
                 if (defense==0) p+=new Vector3(1.2f,0,0);
                 else {
                     float[] z=defense==1?new float[]{-3,0,3,-2,2}:defense==2?new float[]{-3,0,3,-2,2}:new float[]{0,-3,3,-1.5f,1.5f};
                     p=new Vector3(j<(defense==2?3:1)?-7:-10,0,z[j]);
                 }
             }
+            if (!homeAttacks) p.x = -p.x;
             targets[i]=p;
         }
     }
@@ -179,22 +192,29 @@ public class FridayHardwoodCourt : MonoBehaviour {
             if(dir.sqrMagnitude>.00001f) t.rotation=Quaternion.Slerp(t.rotation,Quaternion.LookRotation(dir),Time.deltaTime*8);
         }
         if(ball && athletes[0]) {
-            float pass=clock/2f; int a=(int)pass%Mathf.Min(5,athletes.Count), b=(a+1)%Mathf.Min(5,athletes.Count);
+            int homeCount = Mathf.Min(5, data.home.players.Length);
+            bool homeBall = data.poss % 2 == 0;
+            int count = homeBall ? homeCount : Mathf.Min(5, data.away.players.Length);
+            if (count == 0) return;
+            int offset = homeBall ? 0 : homeCount;
+            if (offset >= athletes.Count) return;
+            float pass=clock/2f; int a=(int)pass%count, b=(a+1)%count;
             float f=pass-Mathf.Floor(pass);
-            ball.transform.position=Vector3.Lerp(athletes[a].position,athletes[b].position,f)+Vector3.up*(1.15f+Mathf.Sin(f*Mathf.PI)*.8f);
+            Vector3 target = athletes[offset+b].position+Vector3.up*1.2f;
+            if ((int)pass % 3 == 2) target = new Vector3(offset==0 ? -12.35f : 12.35f, 3f, 0);
+            ball.transform.position=Vector3.Lerp(athletes[offset+a].position,target,f)+Vector3.up*(Mathf.Sin(f*Mathf.PI)*1.1f);
         }
     }
     private void OnGUI() {
         if(data==null) return;
         GUILayout.BeginArea(new Rect(12,12,Mathf.Min(360,Screen.width-24),180),GUI.skin.box);
         GUILayout.Label(data.home.name+"  "+data.homeScore+"  —  "+data.awayScore+"  "+data.away.name);
-        GUILayout.Label(data.season+"  ·  "+data.level+"  ·  "+connection);
+        GUILayout.Label(data.season+"  ·  "+data.level+"  ·  Q"+data.quarter+"  ·  "+connection);
         GUILayout.BeginHorizontal();
         if(GUILayout.Button(running?"Pause":"Play")) running=!running;
         if(GUILayout.Button("Refresh career")) RequestData();
         GUILayout.EndHorizontal();
-        if(GUILayout.Button("Offense: "+offenses[formation])) { formation=(formation+1)%offenses.Length; UpdateTargets(); }
-        if(GUILayout.Button("Defense: "+defenses[defense])) { defense=(defense+1)%defenses.Length; UpdateTargets(); }
+        GUILayout.Label("Offense: "+offenses[formation]+"  ·  Defense: "+defenses[defense]);
         GUILayout.EndArea();
     }
 }
