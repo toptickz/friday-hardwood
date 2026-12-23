@@ -41,7 +41,7 @@ async function openUnityCourt() {
   if (!host) return;
   status.textContent = "Checking for a Unity WebGL build…";
   try {
-    const response = await fetch("./UnityWebGL/index.html?v=7", {method:"HEAD"});
+    const response = await fetch("./UnityWebGL/index.html?v=9", {method:"HEAD"});
     if (!response.ok) throw new Error("Build missing");
   } catch (_) {
     status.textContent = "No Unity WebGL build is installed yet. Export court data to use in Unity, or follow UnityProject/README.md to build the court.";
@@ -49,7 +49,7 @@ async function openUnityCourt() {
   }
   host.innerHTML = "";
   const frame = document.createElement("iframe");
-  frame.src = "./UnityWebGL/index.html?v=7";
+  frame.src = "./UnityWebGL/index.html?v=9";
   frame.title = "Friday Hardwood Unity court";
   frame.style.cssText = "width:100%;height:65vh;min-height:320px;border:0;margin-top:12px";
   host.appendChild(frame);

@@ -31,7 +31,7 @@ public class FridayHardwoodCourt : MonoBehaviour {
     private float clock;
     private string connection = "Demo court";
     private string lineupKey;
-    private Shader courtShader;
+    [SerializeField] private Shader courtShader;
     private readonly List<Color> materialColors = new List<Color>();
     private readonly List<Material> materialValues = new List<Material>();
     private readonly string[] offenses = {"5-out", "4-out 1-in", "3-out 2-in"};
@@ -47,7 +47,9 @@ public class FridayHardwoodCourt : MonoBehaviour {
         Application.targetFrameRate = 60;
         courtShader = Resources.Load<Shader>("FHCourtUnlit");
         Debug.Log("FH startup: shader loaded");
+        if (!courtShader) courtShader = Shader.Find("FridayHardwood/CourtColor");
         if (!courtShader) courtShader = Shader.Find("Unlit/Color");
+        if (courtShader) courtShader.hideFlags |= HideFlags.DontUnloadUnusedAsset;
         view = Camera.main;
         if (!view) view = new GameObject("Court camera").AddComponent<Camera>();
         view.transform.position = new Vector3(0, 24, -21);
@@ -90,13 +92,11 @@ public class FridayHardwoodCourt : MonoBehaviour {
             foreach (var p in incoming.home.players ?? new FHCourtPlayer[0]) key += p.name + p.number;
             foreach (var p in incoming.away.players ?? new FHCourtPlayer[0]) key += p.name + p.number;
             data = incoming;
-            connection = "Career data connected";
             int nextFormation = System.Array.IndexOf(offenses, incoming.offense);
             int nextDefense = System.Array.IndexOf(defenses, incoming.defense);
             if (nextFormation >= 0) formation = nextFormation;
             if (nextDefense >= 0) defense = nextDefense;
             if (key == lineupKey) { UpdateTargets(); return; }
-            lineupKey = key;
             if (actors) Destroy(actors);
             actors = new GameObject("Players");
             athletes.Clear(); targets.Clear();
@@ -105,7 +105,9 @@ public class FridayHardwoodCourt : MonoBehaviour {
             if (!ball) ball = Shape(PrimitiveType.Sphere, "Basketball", Vector3.zero, Vector3.one*.27f, new Color(.92f,.35f,.06f));
             UpdateTargets();
             for (int i=0;i<athletes.Count;i++) athletes[i].position=targets[i];
-        } catch (Exception e) { Debug.LogWarning("Could not read court data: "+e.Message); }
+            lineupKey = key;
+            connection = "Career data connected";
+        } catch (Exception e) { lineupKey = null; connection = "Court data needs refresh"; Debug.LogWarning("Could not read court data: "+e.Message); }
     }
     private Color ParseColor(string value, Color fallback) {
         Color c; return ColorUtility.TryParseHtmlString(value, out c) ? c : fallback;
@@ -117,7 +119,15 @@ public class FridayHardwoodCourt : MonoBehaviour {
         Material mat = null;
         for (int i = 0; i < materialColors.Count; i++) { if (materialColors[i].r == color.r && materialColors[i].g == color.g && materialColors[i].b == color.b && materialColors[i].a == color.a) { mat = materialValues[i]; break; } }
         if (mat == null) {
-            mat = new Material(courtShader);
+            if (materialValues.Count > 0 && materialValues[0]) {
+                mat = new Material(materialValues[0]);
+            } else {
+                if (!courtShader) courtShader = Resources.Load<Shader>("FHCourtUnlit");
+                if (!courtShader) courtShader = Shader.Find("FridayHardwood/CourtColor");
+                if (!courtShader) courtShader = Shader.Find("Unlit/Color");
+                if (courtShader) courtShader.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+                mat = new Material(courtShader);
+            }
             mat.color = color;
             materialColors.Add(color); materialValues.Add(mat);
         }

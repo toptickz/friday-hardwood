@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-us">
-  <head><script src="../unity-web-bridge.js?v=7"></script><style>html,body{width:100%;height:100%;overflow:hidden}#unity-container.unity-desktop{left:0;top:0;transform:none;width:100%;height:100%}#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none}</style>
+  <head><script src="../unity-web-bridge.js?v=9"></script><style>html,body{width:100%;height:100%;overflow:hidden}#unity-container.unity-desktop{left:0;top:0;transform:none;width:100%;height:100%}#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none}</style>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | UnityProject</title>
@@ -60,9 +60,9 @@
       var loaderUrl = buildUrl + "/UnityWebGL.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/UnityWebGL.data.unityweb?v=7",
-        frameworkUrl: buildUrl + "/UnityWebGL.framework.js.unityweb?v=7",
-        codeUrl: buildUrl + "/UnityWebGL.wasm.unityweb?v=7",
+        dataUrl: buildUrl + "/UnityWebGL.data.unityweb?v=9",
+        frameworkUrl: buildUrl + "/UnityWebGL.framework.js.unityweb?v=9",
+        codeUrl: buildUrl + "/UnityWebGL.wasm.unityweb?v=9",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -121,7 +121,7 @@
 
 
       var script = document.createElement("script");
-      script.src = loaderUrl + "?v=7";
+      script.src = loaderUrl + "?v=9";
       script.onload = () => {
         const loadingContainer = document.querySelector("#unity-loading-container");
         const progressBarFull = document.querySelector("#unity-progress-bar-full");
