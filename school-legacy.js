@@ -261,6 +261,6 @@ render=function(){
   if(document.body?.classList)document.body.classList.toggle("light-mode",S.uiTheme==="light");
   let header=document.querySelector("header");
   if(header&&!document.getElementById("themeToggle"))
-    header.insertAdjacentHTML("beforeend",'<button id="themeToggle" class="theme-toggle" onclick="toggleColorMode()">'+(S.uiTheme==="light"?"Dark mode":"Light mode")+'</button>');
+    header.insertAdjacentHTML("beforeend",'<button id="themeToggle" class="theme-toggle" aria-pressed="'+(S.uiTheme!=="light")+'" onclick="toggleColorMode()">'+(S.uiTheme==="light"?"Dark mode":"Dark mode · On")+'</button>');
 };
 render();
