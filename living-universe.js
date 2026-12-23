@@ -146,7 +146,13 @@ hubOpen=function(id,tab) {
   if(!["Staff","Records","Hall of Fame"].includes(tab)) {
     livingHub(id,tab);
     let d=document.getElementById("modal");
-    d.innerHTML=d.innerHTML.replace(/<div class="hub-tabs">[\s\S]*?<\/div>/,livingHubTabs(id,tab));return;
+    d.innerHTML=d.innerHTML.replace(/<div class="hub-tabs">[\s\S]*?<\/div>/,livingHubTabs(id,tab));
+    if(tab==="Overview") {
+      let s=schools[id],budget=s.programBudget??Math.round(95000+s.size*28+(s.type==="Public"?0:35000));
+      d.insertAdjacentHTML("beforeend",'<section class="card"><h3>Program finances</h3><p>Annual budget $'+budget.toLocaleString()+'</p>'+
+        (s.type==="Academy"?'<p>Academy prestige '+(s.academyPrestige??s.strength)+'</p>':"")+'</section>');
+    }
+    return;
   }
   let s=schools[id];if(!s)return;
   let content=tab==="Records"?livingSchoolRecords(id):tab==="Hall of Fame"?livingHall(id):
@@ -236,7 +242,11 @@ function livingGrowth(season) {
     s.recruiting=clamp(s.recruiting+change,30,99);
     s.size=Math.max(100,s.size+Math.round(s.size*change*(s.type==="Public"?.005:.015)));
     s.fresh=s.size>=1500;
-    S.programGrowth[s.id]={strength:s.strength,facilities:s.facilities,recruiting:s.recruiting,size:s.size,fresh:s.fresh};
+    s.programBudget=Math.max(25000,Math.round(((s.programBudget??95000+s.size*28)*(1+change*.025)+(S.schoolFinances?.[s.id]?.revenue||0)*.02)/100)*100);
+    if(s.type==="Academy")s.academyPrestige=clamp((s.academyPrestige??s.strength)+change,30,99);
+    s.academicRating=clamp((s.academicRating??program(s).academics)+(r()<.2?change:0),30,99);
+    S.programGrowth[s.id]={strength:s.strength,facilities:s.facilities,recruiting:s.recruiting,size:s.size,fresh:s.fresh,
+      programBudget:s.programBudget,academicRating:s.academicRating,academyPrestige:s.academyPrestige};
     let c=s.coach;
     if(c) {
       S.coachDevelopment=S.coachDevelopment||{};
@@ -301,6 +311,13 @@ newSeason=function() {
   return result;
 };
 if(!S.cpuCohortEpoch&&S.season>1)S.cpuCohortEpoch=S.season;
+const livingProgram=program;
+program=function(s) {
+  let p=livingProgram(s);
+  if(s.academicRating!==undefined)p.academics=s.academicRating;
+  if(s.type==="Academy"&&s.academyPrestige!==undefined)p.prestige=s.academyPrestige;
+  return p;
+};
 let studioBook=0,studioPlay=0,studioMode="Move",studioDrag=null;
 function studioData() {
   if(!S.playBooks)S.playBooks=levels.slice(0,schools[S.school].fresh?3:2).map((l,i)=>({
@@ -313,12 +330,16 @@ function studioRegister() {
   let old=new Set(S.studioKeys||[]);
   S.customPlays=(S.customPlays||[]).filter(k=>!old.has(k));S.studioKeys=[];
   S.playAssignments=S.playAssignments||{};
-  for(let k of old){delete S.playAssignments[k];delete formations[k]}
+  for(let k of old){
+    delete S.playAssignments[k];delete formations[k];delete defShapes[k];
+    let i=defensive.indexOf(k);if(i>=0)defensive.splice(i,1);
+  }
   for(let b of S.playBooks||[])for(let p of b.plays) {
-    let key="Studio "+b.id+"-"+p.id+" "+p.name;
-    S.studioKeys.push(key);S.customPlays.push(key);
-    formations[key]=p.players.map(q=>[50+q.x/470*44,q.y/250*50]);
-    S.playAssignments[key]={shape:key,handler:0,level:b.level};
+    let key="Studio "+b.id+"-"+p.id+" "+p.name.replace(/[^a-zA-Z0-9 _-]/g,"");
+    let shape=p.players.map(q=>[50+q.x/470*44,q.y/250*50]);
+    S.studioKeys.push(key);
+    if(p.type==="Defense"){defensive.push(key);defShapes[key]=shape}
+    else {S.customPlays.push(key);formations[key]=shape;S.playAssignments[key]={shape:key,handler:0,level:b.level}}
   }
 }
 if(S.playBooks)studioRegister();
@@ -341,12 +362,13 @@ function studioPage() {
     '<label>Team<select onchange="studioSelected()[0].level=+this.value;studioRegister();save();render()">'+levels.slice(0,schools[S.school].fresh?3:2).map((l,i)=>'<option value="'+i+'" '+(b.level===i?"selected":"")+'>'+l+'</option>').join("")+'</select></label></div>'+
     '<button onclick="studioAddBook()">New playbook</button> <button onclick="studioRenameBook()">Rename</button></section>'+
     '<section class="card"><label>Play<select onchange="studioPlay=+this.value;render()">'+b.plays.map((x,i)=>'<option value="'+i+'" '+(i===studioPlay?"selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select></label>'+
+    '<label>Formation type<select onchange="studioSelected()[1].type=this.value;studioRegister();save();render()">'+["Offense","Defense"].map(t=>'<option '+(t===(p.type||"Offense")?"selected":"")+'>'+t+'</option>').join("")+'</select></label>'+
     '<div class="hub-tabs"><button onclick="studioAddPlay()">New play</button><button onclick="studioRenamePlay()">Rename play</button></div>'+
     '<p class="muted">Drag players in Move mode. In Pass or Movement mode, drag from a player to draw a route.</p>'+
     '<div class="hub-tabs">'+["Move","Pass","Movement"].map(m=>'<button class="'+(m===studioMode?"primary":"")+'" onclick="studioMode=\''+m+'\';render()">'+m+'</button>').join("")+'</div>'+
     studioCourt(p)+'<div class="hub-tabs"><button onclick="studioSelected()[1].routes=[];save();render()">Clear routes</button>'+
     '<button class="primary" onclick="studioRegister();save();render()">Save to sideline</button></div>'+
-    '<p>Choose the saved Studio play from the live game’s offense menu.</p></section>';
+    '<p>Choose the saved Studio formation from the live game’s offense or defense menu.</p></section>';
 }
 function studioAddBook() {
   let name=prompt("Playbook name");if(!name?.trim())return;
@@ -441,4 +463,63 @@ coachProfile=function(id) {
 };
 const livingRender=render;
 render=function(){livingRender();if(page==="Playbook studio")studioBind()};
+// Large multi-season histories are stored in IndexedDB when available.
+// Keep a small localStorage copy for fast startup and older browsers.
+const legacyLivingSave=save;
+let livingDb=null,livingReady=typeof indexedDB==="undefined",livingPending=false,livingTimer=null;
+function livingWrite() {
+  if(!livingReady){livingPending=true;return}
+  let data;
+  try{data=JSON.stringify(S)}catch(e){console.warn("Could not prepare save",e);return}
+  let stamp=Date.now(),small=data.length<1800000;
+  if(small||!livingDb) {
+    try{localStorage.setItem("friday-hardwood-v1",data);localStorage.setItem("fh-save-stamp",String(stamp))}
+    catch(e){console.warn("Local save unavailable",e)}
+  }
+  if(livingDb)try{
+    let tx=livingDb.transaction("careers","readwrite");
+    tx.objectStore("careers").put({stamp,data},"current");
+    tx.onerror=()=>console.warn("Career database save failed",tx.error);
+  }catch(e){console.warn("Career database save failed",e)}
+}
+save=function() {
+  if(!livingReady){livingPending=true;return}
+  if(!livingDb)return legacyLivingSave();
+  clearTimeout(livingTimer);livingTimer=setTimeout(livingWrite,200);
+};
+function livingRestore(data) {
+  let x=JSON.parse(data);if(!x?.teams?.[x.school]||!Array.isArray(x.results))return;
+  S=x;
+  for(let s of S.addedSchools||[])if(s.id===schools.length)schools.push(s);
+  for(let table of [S.schoolEdits,S.programGrowth])if(table)
+    for(let id of Object.keys(table))if(schools[id])Object.assign(schools[id],table[id]);
+  if(S.coaches)for(let id of Object.keys(S.coaches))if(schools[id])schools[id].coach=S.coaches[id];
+  if(S.coachDevelopment)for(let id of Object.keys(S.coachDevelopment))
+    if(schools[id]?.coach.name===S.coachDevelopment[id].name)Object.assign(schools[id].coach,S.coachDevelopment[id]);
+  livingRosterCache.clear();
+  if(S.playBooks)studioRegister();
+  render();
+}
+if(typeof indexedDB!=="undefined") {
+  try {
+    let request=indexedDB.open("FridayHardwood",1);
+    request.onupgradeneeded=()=>request.result.createObjectStore("careers");
+    request.onsuccess=()=>{
+      livingDb=request.result;
+      let read=livingDb.transaction("careers","readonly").objectStore("careers").get("current");
+      read.onsuccess=()=>{
+        try{
+          let saved=read.result,localStamp=Number(localStorage.getItem("fh-save-stamp")||0);
+          if(saved&&saved.stamp>=localStamp)livingRestore(saved.data);
+        }catch(e){console.warn("Career restore failed",e)}
+        livingReady=true;if(livingPending){livingPending=false;save()}
+      };
+      read.onerror=()=>{livingReady=true;if(livingPending)save()};
+    };
+    request.onerror=()=>{livingReady=true;if(livingPending)save()};
+  }catch(e){livingReady=true}
+  if(typeof window.addEventListener==="function")window.addEventListener("pagehide",()=>{
+    if(livingTimer){clearTimeout(livingTimer);livingWrite();livingTimer=null}
+  });
+}
 render();
