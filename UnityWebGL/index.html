@@ -139,7 +139,7 @@
                 };
 
               }).catch((message) => {
-                alert(message);
+                const error = document.createElement('pre'); error.style.cssText='position:fixed;inset:10px;z-index:9999;background:white;color:#8b1620;overflow:auto;padding:14px;white-space:pre-wrap'; error.textContent=message.stack || String(message); document.body.appendChild(error);
               });
             };
 
