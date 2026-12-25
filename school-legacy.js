@@ -261,6 +261,35 @@ body=function(){
 pages.push("Regional and state brackets");
 pages.push("Basketball universe");
 pages.push("College rankings");
+const rivalryWeekNumber=9, baseScheduleWithRivalry=schedule;
+function rivalryOpponent(){
+  S.rivalryOpponents=S.rivalryOpponents||{};let saved=S.rivalryOpponents[S.season];if(saved&&schools[saved])return schools[saved];
+  let me=schools[S.school],peers=schools.filter(s=>s.id!==me.id&&(s.conf===me.conf||s.state===me.state));
+  peers.sort((a,b)=>Math.abs(a.strength-me.strength)-Math.abs(b.strength-me.strength)||a.id-b.id);
+  let rival=peers[0]||schools[(me.id+1)%schools.length];S.rivalryOpponents[S.season]=rival.id;return rival;
+}
+function isRivalryWeek(w){return Number(w)===rivalryWeekNumber}
+schedule=function(w){return isRivalryWeek(w)?rivalryOpponent():baseScheduleWithRivalry(w)};
+const playBeforeRivalry=playGame;
+playGame=function(level,opp,label){if(S.week===rivalryWeekNumber&&opp?.id===rivalryOpponent().id)label="Rivalry Week";return playBeforeRivalry(level,opp,label)};
+const playerGoalChoices=[["PPG",15],["Rebounds per game",6],["Assists per game",4],["Steals per game",1.5],["Minutes per game",20]];
+function playerGoalValue(p,g){let gp=Math.max(1,p.stats?.gp||0),x=p.stats?.extra||{};return g==="PPG"?(p.stats?.pts||0)/gp:g==="Rebounds per game"?(x.reb||0)/gp:g==="Assists per game"?(x.ast||0)/gp:g==="Steals per game"?(x.stl||0)/gp:(x.min||0)/gp}
+function savePlayerGoal(pid){let p=findPlayer(pid),i=Number(document.getElementById("playerGoalChoice")?.value);if(!p||!playerGoalChoices[i])return;let [type,target]=playerGoalChoices[i];p.goal={type,target,season:S.season};log(p.name+" set a season goal: "+target+" "+type+".");save();render();playerModal(pid)}
+function playerGoalPanel(p){let g=p.goal,history=p.goalHistory||[];return '<section class="card"><h3>Player goal</h3>'+(g?'<p>'+esc(g.target+' '+g.type)+' · '+(g.season===S.season?'In progress':g.met?'Met':'Missed')+'</p>':'<p>No active goal set.</p>')+(p.transferInterest?'<p class="warning">Considering a transfer · '+esc(p.transferReason||"Unmet goal")+'</p>':"")+'<div class="row"><select id="playerGoalChoice">'+playerGoalChoices.map(([n,v],i)=>'<option value="'+i+'">'+v+' '+esc(n)+'</option>').join("")+'</select><button onclick="savePlayerGoal(\''+p.id+'\')">Set goal</button></div>'+(history.slice(-4).reverse().map(x=>'<div class="log">'+(baseYear+x.season-1)+' · '+esc(x.goal)+' · '+(x.met?'Met':'Missed')+'</div>').join("")||'<p class="muted">Goals appear here after each season.</p>')+'</section>'}
+function assessPlayerGoals(){for(let p of team().players){if(!p.goal||p.goal.season!==S.season)continue;let met=playerGoalValue(p,p.goal.type)>=p.goal.target;p.goal.met=met;p.goalHistory=p.goalHistory||[];p.goalHistory.push({season:S.season,goal:p.goal.target+" "+p.goal.type,met});if(!met&&p.grade<12){let r=rng(S.seed+S.season*117+Number(p.id.split("-").at(-1))*29);if(r()<.35){p.transferInterest=true;p.transferReason="Player goal missed";log(p.name+" is considering a transfer after missing a season goal.")}}else if(met)log(p.name+" reached the goal of "+p.goal.target+" "+p.goal.type+".");p.goal=null}}
+const playerModalBeforeGoals=playerModal;
+playerModal=function(pid){playerModalBeforeGoals(pid);let p=findPlayer(pid);if(p)document.getElementById("modal")?.insertAdjacentHTML("beforeend",playerGoalPanel(p))};
+const advanceBeforeGoals=advance;
+advance=function(){let season=S.season,phase=S.phase; if(phase==="Season complete")assessPlayerGoals();return advanceBeforeGoals()};
+const transferBeforeHistory=transfer,receiveBeforeHistory=receiveTransfer;
+function addTransferHistory(p,from,to){p.transferHistory=p.transferHistory||[];let entry={from,to,year:seasonYear(),reason:p.transferReason||"Player transfer"};p.transferHistory.push(entry);p.history=p.history||[];p.history.push("Transferred from "+schools[from].name+" to "+schools[to].name+" · "+entry.year);S.transferLog=S.transferLog||[];S.transferLog.unshift({player:p.id,name:p.name,...entry});p.transferInterest=false;p.transferReason=""}
+transfer=function(p,id){if(!p)return;let from=p.school,result=transferBeforeHistory(p,id);if(p.school===id&&from!==id){addTransferHistory(p,from,id);save();render()}return result};
+receiveTransfer=function(id,i){let p=ensure(id).players[i],from=id,result=receiveBeforeHistory(id,i);if(p&&p.school===S.school&&from!==S.school){addTransferHistory(p,from,S.school);save();render()}return result};
+const bodyBeforeGoals=body;
+body=function(){if(page==="Rivalry week"){let rival=rivalryOpponent(),game=S.results.find(g=>g.season===S.season&&g.week===rivalryWeekNumber&&g.l===0&&g.label==="Rivalry Week");return '<h1>Rivalry week</h1><p class="muted">Week '+rivalryWeekNumber+' · '+seasonYear()+'–'+(seasonYear()+1)+'</p><section class="card"><div class="row between"><button class="namebutton" onclick="teamDetail('+S.school+')">'+logo(S.school,48)+' '+esc(schools[S.school].name)+'</button><strong>VS</strong><button class="namebutton" onclick="teamDetail('+rival.id+')">'+logo(rival.id,48)+' '+esc(rival.name)+'</button></div><p>'+esc(schools[S.school].conf)+' · '+(locationFor(rivalryWeekNumber)?'Home rivalry game':'Away rivalry game')+'</p><p>'+(game?'Final · '+game.a+'–'+game.b:'Scheduled')+'</p></section>'}let content=bodyBeforeGoals();if(page==="Transfers"){let rows=team().players.filter(p=>p.transferInterest);return '<section class="card"><h2>Players considering a transfer</h2>'+(rows.map(p=>'<div class="hub-person"><button class="namebutton" onclick="showPlayer('+S.school+',\''+p.id+'\')">'+esc(p.name)+'</button><span>'+esc(p.transferReason||"Considering options")+'</span></div>').join("")||'<p class="muted">No players are considering a transfer.</p>')+'</section>'+content}return content};
+const profileBeforeTransferHistory=profilePlayer;
+profilePlayer=function(id,pid){profileBeforeTransferHistory(id,pid);let p=S.graduateProfiles?.[pid]||S.teams[id]?.players.find(x=>x.id===pid)||localPlayers(id).find(x=>x.id===pid);if(p){let rows=p.transferHistory||[];document.getElementById("modal")?.insertAdjacentHTML("beforeend",'<section class="card"><h3>Transfer history</h3>'+(rows.map(x=>'<div class="log">'+x.year+' · '+esc(schools[x.from]?.name||"Unknown school")+' → '+esc(schools[x.to]?.name||"Unknown school")+' · '+esc(x.reason)+'</div>').join("")||'<p class="muted">No transfers recorded.</p>')+'</section>')}};
+pages.push("Rivalry week");
 function toggleColorMode(){
   S.uiTheme=(S.uiTheme||"dark")==="dark"?"light":"dark";
   let themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=S.uiTheme==="light"?"#f1f4f8":"#000000";
