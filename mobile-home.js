@@ -36,7 +36,7 @@ overview=function(){
   let action=S.phase==="Tryouts"?"Open regular season":S.phase==="Playoffs"?"Simulate playoff round":S.phase==="Season complete"?"Start next season":"Simulate next week";
   return '<div class="desk-heading"><div class="eyebrow">Coach career · '+(baseYear+S.season-1)+'–'+(baseYear+S.season)+'</div><h1>Program dashboard</h1></div>'+
     '<section class="hub-banner dashboard-banner" style="--school-color:'+esc(s.colors?.[0]||"#245ea8")+'">'+logo(s.id,64)+'<div><small>'+esc(s.state+' · '+s.conf)+'</small><h2>'+esc(s.name+' '+s.mascot)+'</h2><span>'+esc(s.coach.name)+' · Head coach</span></div></section>'+
-    '<div class="hub-metrics dashboard-metrics">'+[["Varsity",r.w+'–'+r.l],["JV",team().records[1].w+'–'+team().records[1].l],["Team OVR",strength(s.id,0)],["Week",S.week]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join("")+'</div>'+
+    '<div class="hub-metrics dashboard-metrics">'+[["Varsity",r.w+'–'+r.l],["JV",team().records[1].w+'–'+team().records[1].l],["Team OVR",strength(s.id,0)],["SOS",strengthOfSchedule(0)],["Week",S.week]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join("")+'</div>'+
     '<section class="card"><div class="eyebrow">'+esc(S.phase)+'</div><h2>'+(S.phase==="Regular season"?"Next matchup":"Season control")+'</h2>'+
     (S.phase==="Regular season"&&next?'<div class="row">'+logo(next.id,40)+'<button class="namebutton" onclick="teamDetail('+next.id+')">'+esc(next.name+' '+next.mascot)+'</button></div>':"")+
     '<div class="row dashboard-actions"><button class="primary" onclick="advance()">'+action+' →</button><button onclick="go(\'Live game\')" '+(S.phase!=="Regular season"?"disabled":"")+'>Game day</button></div></section>'+
