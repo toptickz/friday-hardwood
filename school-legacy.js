@@ -89,8 +89,10 @@ function legacyBrackets(){
 }
 function legacyCommitments(id){
   let list=new Map();
+  let changed=false;for(let p of Object.values(S.graduateProfiles||{}))if(p.schoolAtGraduation===id&&!p.commitment){let division=p.ovr>=65?"D3":"JUCO",pool=collegeDirectory.filter(c=>c[1]===division),index=Math.abs(Number(p.id.split("-").at(-1))||0)%Math.max(1,pool.length),college=pool[index];if(college){p.commitment=college[0];p.commitmentDivision=division;p.commitmentYear=p.graduationYear||seasonYear();p.commitmentAuto=true;p.commitmentType="Walk-on pathway";changed=true}}
   for(let p of [...Object.values(S.graduateProfiles||{}),...(S.teams[id]?.players||[])])
     if((p.schoolAtGraduation??p.school)===id&&p.commitment)list.set(p.id,p);
+  if(changed)save();
   let rows=[...list.values()].map(p=>({p,division:p.commitmentDivision||collegeDirectory.find(c=>c[0]===p.commitment)?.[1]||Object.keys(extraColleges).find(k=>extraColleges[k].includes(p.commitment))||"Unknown"}));
   return '<section class="card"><h3>College commitments</h3><p>'+rows.length+' total · '+["D1","D2","D3","JUCO"].map(d=>d+" "+rows.filter(x=>x.division===d).length).join(" · ")+'</p>'+
     rows.map(({p,division})=>'<div class="log"><button onclick="showPlayer('+id+',\''+p.id+'\')">'+esc(p.name)+'</button> · '+p.pos+' · Class of '+(p.graduationYear||classYear(p))+' · '+esc(p.commitment)+' · '+division+(p.commitmentAuto?' · Auto-committed at graduation':p.commitmentYear?' · Committed '+p.commitmentYear:"")+'</div>').join("")+'</section>';
