@@ -99,12 +99,14 @@ function legacyCommitments(id){
 }
 const collegeBaseRatings={"Duke University":99,"University of North Carolina":98,"University of Kansas":97,"University of Kentucky":96,"Michigan State University":94,"University of Arizona":92,"Appalachian State University":78,"Northwest Missouri State University":91,"West Liberty University":89,"University of Alabama in Huntsville":87,"Missouri Southern State University":85,"Williams College":92,"Amherst College":90,"University of Rochester":87,"South Plains College":90,"John A. Logan College":87,"Moberly Area Community College":84};
 let collegeRankDivision="D1";
+function collegeDivisionRanks(division){let players=[...Object.values(S.graduateProfiles||{}),...schools.flatMap(s=>S.teams[s.id]?.players||[])],commits=new Map();for(let p of new Map(players.filter(p=>p.commitment).map(p=>[p.id,p])).values())commits.set(p.commitment,(commits.get(p.commitment)||0)+1);return collegeDirectory.filter(c=>c[1]===division).map(([school,div,location,url])=>({school,division:div,location,url,commits:commits.get(school)||0,score:Math.min(99,(collegeBaseRatings[school]||72)+(commits.get(school)||0))})).sort((a,b)=>b.score-a.score||b.commits-a.commits||a.school.localeCompare(b.school))}
+function collegeRankNumber(school,division){let list=collegeDivisionRanks(division);let i=list.findIndex(c=>c.school===school);return i<0?null:i+1}
 function collegeRankingsPage(){
-  let players=[...Object.values(S.graduateProfiles||{}),...schools.flatMap(s=>S.teams[s.id]?.players||[])],commits=new Map();
-  for(let p of new Map(players.filter(p=>p.commitment).map(p=>[p.id,p])).values())commits.set(p.commitment,(commits.get(p.commitment)||0)+1);
-  let rows=collegeDirectory.filter(c=>c[1]===collegeRankDivision).map(([school,division,location,url])=>({school,division,location,url,commits:commits.get(school)||0,score:Math.min(99,(collegeBaseRatings[school]||72)+(commits.get(school)||0))})).sort((a,b)=>b.score-a.score||b.commits-a.commits||a.school.localeCompare(b.school));
+  let rows=collegeDivisionRanks(collegeRankDivision);
   return '<h1>College rankings</h1><p class="muted">Friday Hardwood program ratings. Recruiting commitments can raise a program’s dynasty score.</p><div class="hub-tabs">'+["D1","D2","D3","JUCO"].map(d=>'<button class="'+(d===collegeRankDivision?"primary":"")+'" onclick="collegeRankDivision=\''+d+'\';render()">'+d+'</button>').join("")+'</div><section class="card"><h2>'+collegeRankDivision+' programs</h2>'+(rows.map((c,i)=>'<div class="hub-person"><strong>#'+(i+1)+'</strong><div><strong>'+esc(c.school)+'</strong><small>'+esc(c.location)+'</small></div><span>'+c.commits+' commits</span><span class="tag">'+c.score+' rating</span>'+(c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">School ↗</a>':"")+'</div>').join("")||'<p>No programs in this division.</p>')+'</section>';
 }
+const offerCardBeforeCollegeRank=offerCard;
+offerCard=function(o){let rank=collegeRankNumber(o.school,o.division);return (rank?'<div class="row between"><span class="tag">'+esc(o.division)+' Rank #'+rank+'</span></div>':"")+offerCardBeforeCollegeRank(o)};
 const legacyHub=hubOpen;
 hubOpen=function(id,tab){
   if(tab==="Commitments"){openModal(livingHubHeader(id,"History")+legacyCommitments(id));return}
