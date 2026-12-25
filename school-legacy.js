@@ -300,6 +300,10 @@ function toggleColorMode(){
   save();render();
 }
 const themeRender=render;
+let quickSearchIndex=null,quickSearchSeason=0;
+function buildQuickSearchIndex(){if(quickSearchIndex&&quickSearchSeason===S.season)return quickSearchIndex;quickSearchSeason=S.season;quickSearchIndex=[];for(let s of schools){quickSearchIndex.push({type:"School",label:s.name+" "+s.mascot,name:s.name+" "+s.mascot+" "+s.state,id:s.id,school:s.id});quickSearchIndex.push({type:"Coach",label:s.coach.name,name:s.coach.name+" "+s.name,id:s.id,school:s.id});for(let l=0;l<(s.fresh?3:2);l++)for(let p of localPlayers(s.id,l))quickSearchIndex.push({type:"Player",label:p.name,name:p.name+" "+s.name+" "+p.pos,id:p.id,school:s.id})}return quickSearchIndex}
+function quickSearch(value){let out=document.getElementById("quickSearchResults"),q=(value||"").trim().toLowerCase();if(!out)return;if(q.length<2){out.innerHTML='<p class="muted">Type at least two letters.</p>';return}let rows=buildQuickSearchIndex().filter(x=>x.name.toLowerCase().includes(q)).slice(0,40);out.innerHTML=rows.map(x=>'<div class="hub-person"><span class="tag">'+x.type+'</span><button class="namebutton" onclick="'+(x.type==="School"?'teamDetail('+x.school+')':x.type==="Coach"?'coachProfile('+x.school+')':'showPlayer('+x.school+',\''+x.id+'\')')+'">'+esc(x.label)+'</button><small>'+esc(schools[x.school].name)+'</small></div>').join("")||'<p class="muted">No matches found.</p>'}
+function openQuickSearch(){openModal('<h2>Search Friday Hardwood</h2><p class="muted">Find schools, players, and coaches across the basketball world.</p><input id="quickSearchInput" type="search" placeholder="Search names, schools, or states" oninput="quickSearch(this.value)" autocomplete="off"><div id="quickSearchResults"><p class="muted">Type at least two letters.</p></div>')}
 render=function(){
   themeRender();
   if(document.body?.classList)document.body.classList.toggle("light-mode",S.uiTheme==="light");
@@ -307,5 +311,6 @@ render=function(){
   let header=document.querySelector("header");
   if(header&&!document.getElementById("themeToggle"))
     header.insertAdjacentHTML("beforeend",'<button id="themeToggle" class="theme-toggle" aria-pressed="'+(S.uiTheme!=="light")+'" onclick="toggleColorMode()">'+(S.uiTheme==="light"?"Dark mode":"Dark mode · On")+'</button>');
+  if(header&&!document.getElementById("quickSearchButton"))header.insertAdjacentHTML("beforeend",'<button id="quickSearchButton" class="theme-toggle" onclick="openQuickSearch()">Search</button>');
 };
 render();
