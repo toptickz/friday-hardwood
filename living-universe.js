@@ -309,11 +309,12 @@ function livingExpand(season) {
   worldStory("Twelve new basketball programs join the universe","League",null);
 }
 const livingNewSeason=newSeason;
+function trimOldBracketArchives(season){let cutoff=season-2;for(let key of Object.keys(S.leaguePostseason||{}))if(Number(key)<cutoff)delete S.leaguePostseason[key];for(let key of Object.keys(S.invitations||{}))if(Number(key)<cutoff)delete S.invitations[key]}
 newSeason=function() {
   let y=S.season;
   if(S.phase==="Season complete"){livingAutoHall(y);livingCpuReclass(y);livingGrowth(y);livingExpand(y)}
   let result=livingNewSeason();
-  if(S.season!==y){livingRosterCache.clear();save();render()}
+  if(S.season!==y){trimOldBracketArchives(S.season);livingRosterCache.clear();save();render()}
   return result;
 };
 if(!S.cpuCohortEpoch&&S.season>1)S.cpuCohortEpoch=S.season;
