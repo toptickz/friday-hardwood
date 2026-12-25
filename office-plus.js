@@ -21,7 +21,7 @@ offerDetails=function(p,s){
   let preferred=collegeDirectory.map(([school,division,location,url])=>({school,division,location,url}))
     .filter(o=>o.division===["D1","D2","D3","JUCO"][tier]);
   let shuffled=[...preferred,...pool.filter(o=>!preferred.some(x=>x.school===o.school))];
-  let n=clamp(1+Math.floor((p.ovr-65)/3),1,14);
+  let stars=starsFor(p),n=stars>=5?clamp(7+Math.floor((p.ovr-90)/2)+Math.floor(r()*3),7,14):stars===4?clamp(3+Math.floor((p.ovr-84)/3),3,6):stars===3?clamp(1+Math.floor((p.ovr-76)/5),1,3):stars===2?(p.ovr>=70?1:0):(p.ovr>=65&&r()<.2?1:0);
   return shuffled.slice(0,n).map((o,i)=>{
     let interest=clamp(Math.round(p.ovr-22+r()*22-i*.6+(s.id===S.school&&hasUpgrade(12)?5:0)+(p.recruitingCalls||0)*2+(program(s).prestige-70)*.12+(program(s).rating-70)*.08),0,99);
     return {...o,interest,status:i<Math.ceil(n*.6)?"Offer":"Interested",

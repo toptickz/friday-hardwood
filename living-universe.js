@@ -60,12 +60,18 @@ function livingCpuReclass(season) {
   S.cpuReclassSlots=S.cpuReclassSlots||{};S.cpuReclassLog=S.cpuReclassLog||[];
   for(const s of schools) {
     if(S.teams[s.id])continue;
-    const r=rng(s.id*997+season*137+31);
-    if(r()>.12)continue;
-    const l=Math.floor(r()*(s.fresh?3:2)),j=Math.floor(r()*12),p=livingCpuPlayer(s.id,l,j);
-    const medical=p.grade>9&&r()<.08&&!(p.exempt||0)&&(p.stats?.gp||0)>0;
-    const earlier=!medical&&p.grade<12&&(p.grade===9||r()<.22);
-    if(!medical&&((p.reclass||0)>=3||p.grade<=9&&!earlier))continue;
+    const r=rng(s.id*997+season*137+31),eligible=[];
+    for(let l=0;l<(s.fresh?3:2);l++)for(let j=0;j<12;j++){
+      let p=livingCpuPlayer(s.id,l,j),line=p.stats||{},gp=line.gp||0,ppg=gp?(line.pts||0)/gp:0,mins=gp?(line.extra?.min||0)/gp:0;
+      let medical=p.grade>9&&p.injury>=Math.max(1,18-S.week)&&!(p.exempt||0);
+      let badSeason=gp>=6&&((p.ovr>=70&&ppg<3.5)||(mins>0&&mins<5))||p.gpa<requiredGpa(s.id);
+      let exceptional=p.grade<12&&gp>=8&&ppg>=15&&p.gpa>=3;
+      if(medical||p.grade<12&&(p.reclass||0)<3&&(badSeason&&p.grade>9||exceptional))eligible.push({l,j,p,medical,badSeason,exceptional});
+    }
+    if(!eligible.length)continue;
+    let candidates=eligible.filter(x=>x.medical?r()<.12:x.badSeason?r()<.1:r()<.035);if(!candidates.length)continue;
+    let {l,j,p,medical,badSeason,exceptional}=candidates[Math.floor(r()*candidates.length)];
+    let earlier=!medical&&exceptional&&!badSeason;
     let copy=JSON.parse(JSON.stringify(p));
     copy.history=copy.history||[];
     copy.grade+=earlier?1:-1;
