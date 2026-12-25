@@ -91,9 +91,17 @@ function legacyCommitments(id){
   let list=new Map();
   for(let p of [...Object.values(S.graduateProfiles||{}),...(S.teams[id]?.players||[])])
     if((p.schoolAtGraduation??p.school)===id&&p.commitment)list.set(p.id,p);
-  let rows=[...list.values()].map(p=>({p,division:Object.keys(extraColleges).find(k=>extraColleges[k].includes(p.commitment))||"Unknown"}));
+  let rows=[...list.values()].map(p=>({p,division:p.commitmentDivision||collegeDirectory.find(c=>c[0]===p.commitment)?.[1]||Object.keys(extraColleges).find(k=>extraColleges[k].includes(p.commitment))||"Unknown"}));
   return '<section class="card"><h3>College commitments</h3><p>'+rows.length+' total · '+["D1","D2","D3","JUCO"].map(d=>d+" "+rows.filter(x=>x.division===d).length).join(" · ")+'</p>'+
-    rows.map(({p,division})=>'<div class="log"><button onclick="showPlayer('+id+',\''+p.id+'\')">'+esc(p.name)+'</button> · '+p.pos+' · '+esc(p.commitment)+' · '+division+'</div>').join("")+'</section>';
+    rows.map(({p,division})=>'<div class="log"><button onclick="showPlayer('+id+',\''+p.id+'\')">'+esc(p.name)+'</button> · '+p.pos+' · Class of '+(p.graduationYear||classYear(p))+' · '+esc(p.commitment)+' · '+division+(p.commitmentAuto?' · Auto-committed at graduation':p.commitmentYear?' · Committed '+p.commitmentYear:"")+'</div>').join("")+'</section>';
+}
+const collegeBaseRatings={"Duke University":99,"University of North Carolina":98,"University of Kansas":97,"University of Kentucky":96,"Michigan State University":94,"University of Arizona":92,"Appalachian State University":78,"Northwest Missouri State University":91,"West Liberty University":89,"University of Alabama in Huntsville":87,"Missouri Southern State University":85,"Williams College":92,"Amherst College":90,"University of Rochester":87,"South Plains College":90,"John A. Logan College":87,"Moberly Area Community College":84};
+let collegeRankDivision="D1";
+function collegeRankingsPage(){
+  let players=[...Object.values(S.graduateProfiles||{}),...schools.flatMap(s=>S.teams[s.id]?.players||[])],commits=new Map();
+  for(let p of new Map(players.filter(p=>p.commitment).map(p=>[p.id,p])).values())commits.set(p.commitment,(commits.get(p.commitment)||0)+1);
+  let rows=collegeDirectory.filter(c=>c[1]===collegeRankDivision).map(([school,division,location,url])=>({school,division,location,url,commits:commits.get(school)||0,score:Math.min(99,(collegeBaseRatings[school]||72)+(commits.get(school)||0))})).sort((a,b)=>b.score-a.score||b.commits-a.commits||a.school.localeCompare(b.school));
+  return '<h1>College rankings</h1><p class="muted">Friday Hardwood program ratings. Recruiting commitments can raise a program’s dynasty score.</p><div class="hub-tabs">'+["D1","D2","D3","JUCO"].map(d=>'<button class="'+(d===collegeRankDivision?"primary":"")+'" onclick="collegeRankDivision=\''+d+'\';render()">'+d+'</button>').join("")+'</div><section class="card"><h2>'+collegeRankDivision+' programs</h2>'+(rows.map((c,i)=>'<div class="hub-person"><strong>#'+(i+1)+'</strong><div><strong>'+esc(c.school)+'</strong><small>'+esc(c.location)+'</small></div><span>'+c.commits+' commits</span><span class="tag">'+c.score+' rating</span>'+(c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">School ↗</a>':"")+'</div>').join("")||'<p>No programs in this division.</p>')+'</section>';
 }
 const legacyHub=hubOpen;
 hubOpen=function(id,tab){
@@ -235,6 +243,7 @@ function captainPanel(){
 }
 const legacyBody=body;
 body=function(){
+  if(page==="College rankings")return collegeRankingsPage();
   if(page==="Roster")return legacyBody()+captainPanel();
   if(page==="Basketball universe")return universePulse();
   if(page==="Regional and state brackets"||page==="Championship brackets")return legacyBrackets();
@@ -251,6 +260,7 @@ body=function(){
 };
 pages.push("Regional and state brackets");
 pages.push("Basketball universe");
+pages.push("College rankings");
 function toggleColorMode(){
   S.uiTheme=(S.uiTheme||"dark")==="dark"?"light":"dark";
   let themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=S.uiTheme==="light"?"#f1f4f8":"#000000";

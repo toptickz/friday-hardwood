@@ -1,5 +1,5 @@
 // School pages keep every achievement attached to the school that earned it.
-let hubSchool=0, hubTab="Overview";
+let hubSchool=0, hubTab="Overview", hubRosterLevel=0;
 function hubRank(id) {
   const all=teamRankings(), s=schools[id], index=a=>{let i=a.findIndex(x=>x.s.id===id);return i<0?null:i+1};
   const city=x=>x.city||x.name.replace(/\s+(High|Academy|Prep|Christian.*)$/i,"").toLowerCase();
@@ -39,7 +39,8 @@ function hubJerseyDetail(id,i) {
   openModal('<div class="eyebrow">Retired jersey · '+esc(schools[id].name)+'</div><h2>#'+p.number+' · '+esc(p.name)+'</h2><p>Class of '+p.year+' · '+p.gp+' games · '+p.pts+' points</p><p>'+esc((p.awards||[]).join(" · "))+'</p><button onclick="teamDetail('+id+')">School profile</button>');
 }
 function hubRoster(id,level=0) {
-  return localPlayers(id,level).map(p=>{let s=p.stats||{},g=s.gp||0;return '<div class="hub-person"><button class="namebutton" onclick="showPlayer('+id+',\''+p.id+'\')">'+personArt(p,false,42)+'<span>'+esc(p.name)+'<small>'+p.pos+' · Class of '+classYear(p)+'</small></span></button><span>'+g+' GP</span><strong>'+(g?(s.pts/g).toFixed(1):"0.0")+' PPG</strong></div>'}).join("")||'<p class="empty">No roster recorded.</p>';
+  let ps=localPlayers(id,level),teamGpa=ps.length?ps.reduce((n,p)=>n+(p.gpa||0),0)/ps.length:0;
+  return '<section class="card"><strong>'+levels[level]+' team GPA</strong><span class="tag">'+teamGpa.toFixed(2)+'</span></section>'+ps.map(p=>{let s=p.stats||{},g=s.gp||0;return '<div class="hub-person"><button class="namebutton" onclick="showPlayer('+id+',\''+p.id+'\')">'+personArt(p,false,42)+'<span>'+esc(p.name)+'<small>'+p.pos+' · Class of '+classYear(p)+' · GPA '+p.gpa.toFixed(2)+'</small></span></button><span>'+g+' GP</span><strong>'+(g?(s.pts/g).toFixed(1):"0.0")+' PPG</strong></div>'}).join("")||'<p class="empty">No roster recorded.</p>';
 }
 function hubHistory(id) {
   let data=schoolRecords(id).players,years=new Set();
@@ -61,7 +62,7 @@ function hubOpen(id,tab) {
     '<div class="hub-metrics">'+[["Program",p.rating],["Academics",p.academics],["Prestige",p.prestige],["Facilities",s.facilities]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join("")+'</div>'+
     '<div class="hub-person"><button class="namebutton" onclick="coachProfile('+id+')">'+personArt(s.coach,true,42)+'<span>'+esc(s.coach.name)+'<small>Head coach</small></span></button><span>'+s.type+'</span></div>'+
     (id===S.school?'<button onclick="editSchool()">Edit school</button>':'<button onclick="switchSchool('+id+')">Start career at this school</button>');
-  if(tab==="Roster")content=hubRoster(id);
+  if(tab==="Roster"){let count=s.fresh?3:2;if(hubRosterLevel>=count)hubRosterLevel=0;content='<div class="hub-tabs">'+levels.slice(0,count).map((l,i)=>'<button class="'+(i===hubRosterLevel?"primary":"")+'" onclick="hubRosterLevel='+i+';hubOpen('+id+',\'Roster\')">'+l+'</button>').join("")+'</div>'+hubRoster(id,hubRosterLevel)}
   if(tab==="History")content=hubHistory(id);
   if(tab==="Trophies")content='<h3>School trophies</h3>'+hubTrophyMarkup(id,"School")+'<h3>Player and coach honors</h3>'+hubTrophyMarkup(id,"Player")+hubTrophyMarkup(id,"Coach")+'<h3>Retired jerseys</h3>'+hubRetiredMarkup(id);
   if(tab==="Staff")content='<div class="hub-person"><button class="namebutton" onclick="coachProfile('+id+')">'+personArt(s.coach,true,42)+'<span>'+esc(s.coach.name)+'<small>Head coach</small></span></button></div>'+
