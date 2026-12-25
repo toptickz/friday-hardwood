@@ -314,7 +314,8 @@ if(!S.cpuCohortEpoch&&S.season>1)S.cpuCohortEpoch=S.season;
 const livingProgram=program;
 program=function(s) {
   let p=livingProgram(s);
-  if(s.academicRating!==undefined)p.academics=s.academicRating;
+  let roster=levels.slice(0,s.fresh?3:2).flatMap((_,l)=>localPlayers(s.id,l)).filter(x=>!x.removed),teamGpa=roster.length?roster.reduce((n,x)=>n+(x.gpa||0),0)/roster.length:null;
+  if(teamGpa!==null){s.teamGpa=Math.round(teamGpa*100)/100;let base=s.academicRating??p.academics;p.academics=Math.round(base*.4+(teamGpa/4*100)*.6)}else if(s.academicRating!==undefined)p.academics=s.academicRating;
   if(s.type==="Academy"&&s.academyPrestige!==undefined)p.prestige=s.academyPrestige;
   return p;
 };
