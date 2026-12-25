@@ -18,7 +18,7 @@ window.FridayHardwoodUnity.getSnapshot=function(){
   }
   let result=S.results.find(r=>r.season===S.season&&r.l===l&&r.opp===opp.id);
   return {version:1,season:(baseYear+S.season-1)+"–"+(baseYear+S.season),week:S.week,
-    poss:m?.poss||0,quarter:m?Math.min(4,Math.floor(m.poss/40)+1):1,
+    poss:m?.poss||0,quarter:m?Math.min(4,Math.floor(m.poss/40)+1):1,period:m?gamePeriod(m).label:"Q1",
     level:levels[l],offense:({"4-out-1-in":"4-out 1-in","3-out-2-in":"3-out 2-in","Pick-and-roll":"4-out 1-in"})[m?.offense]||"5-out",
     defense:["2-3 zone","3-2 zone","1-3-1 zone"].includes(m?.defense)?m.defense:"Man",
     home:teamSnapshot(home,0),away:teamSnapshot(opp,1),
@@ -43,7 +43,7 @@ function unityStep(n){
   if(!live)return;
   for(let i=0;i<n&&!live.done;i++)possession(live);
   let score=document.getElementById("unityScore"),finish=document.getElementById("unityFinish");
-  if(score)score.textContent=live.score.join(" – ")+(live.done?" · Final":" · Q"+Math.min(4,Math.floor(live.poss/40)+1));
+  if(score)score.textContent=live.score.join(" – ")+(live.done?" · Final":" · "+gamePeriod(live).label);
   if(live.done){stopUnityAuto();if(finish)finish.disabled=false}
 }
 function unityAuto(){

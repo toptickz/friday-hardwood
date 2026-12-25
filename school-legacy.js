@@ -253,12 +253,14 @@ pages.push("Regional and state brackets");
 pages.push("Basketball universe");
 function toggleColorMode(){
   S.uiTheme=(S.uiTheme||"dark")==="dark"?"light":"dark";
+  let themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=S.uiTheme==="light"?"#f1f4f8":"#000000";
   save();render();
 }
 const themeRender=render;
 render=function(){
   themeRender();
   if(document.body?.classList)document.body.classList.toggle("light-mode",S.uiTheme==="light");
+  let themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=S.uiTheme==="light"?"#f1f4f8":"#000000";
   let header=document.querySelector("header");
   if(header&&!document.getElementById("themeToggle"))
     header.insertAdjacentHTML("beforeend",'<button id="themeToggle" class="theme-toggle" aria-pressed="'+(S.uiTheme!=="light")+'" onclick="toggleColorMode()">'+(S.uiTheme==="light"?"Dark mode":"Dark mode · On")+'</button>');
