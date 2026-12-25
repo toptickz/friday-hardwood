@@ -23,7 +23,7 @@ offerDetails=function(p,s){
   let shuffled=[...preferred,...pool.filter(o=>!preferred.some(x=>x.school===o.school))];
   let n=clamp(1+Math.floor((p.ovr-65)/3),1,14);
   return shuffled.slice(0,n).map((o,i)=>{
-    let interest=clamp(Math.round(p.ovr-22+r()*22-i*.6+(s.id===S.school&&hasUpgrade(12)?5:0)+(p.recruitingCalls||0)*2),0,99);
+    let interest=clamp(Math.round(p.ovr-22+r()*22-i*.6+(s.id===S.school&&hasUpgrade(12)?5:0)+(p.recruitingCalls||0)*2+(program(s).prestige-70)*.12+(program(s).rating-70)*.08),0,99);
     return {...o,interest,status:i<Math.ceil(n*.6)?"Offer":"Interested",
       role:p.ovr>=90&&i<2?"Starter opportunity":p.ovr>=80?"Rotation opportunity":"Development role",
       aid:o.division==="D3"?"Academic / need-based aid only":o.division==="JUCO"?"JUCO aid review":"Athletic aid review",
